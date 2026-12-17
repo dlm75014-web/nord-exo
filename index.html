@@ -162,7 +162,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       vertical-align: middle;
     }
     [hidden] { display: none !important; }
-    /* Mobile hero and navigation: desktop stays unchanged. */
+    /* Desktop-only hero content offset; mobile layout remains unchanged. */
+    @media (min-width: 768px) {
+      #site-hero-content { top: 30px; }
+    }
+    /* Mobile hero and navigation. */
     #mobile-menu-toggle, #mobile-navigation, .mobile-title-break { display: none; }
     @media (max-width: 767.98px) {
       #site-hero {
