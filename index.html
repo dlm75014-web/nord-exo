@@ -162,6 +162,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       vertical-align: middle;
     }
     [hidden] { display: none !important; }
+    /* Mobile navigation: keep the original desktop layout unchanged. */
+    #mobile-menu-toggle, #mobile-navigation { display: none; }
+    @media (max-width: 767.98px) {
+      #site-navigation-shell { padding-left: 16px; padding-right: 16px; z-index: 20; }
+      #site-navigation-shell > nav { gap: 8px; }
+      #site-navigation-shell > nav > a { min-width: 0; gap: 6px; }
+      #site-navigation-shell > nav > a > svg { width: 56px; height: auto; }
+      #site-navigation-shell > nav > a > div[aria-hidden="true"] { height: 56px; }
+      #site-navigation-shell > nav > a span[data-design-text-token="logo-lg"] {
+        font-size: 22px; line-height: 22px;
+      }
+      #mobile-menu-toggle {
+        display: inline-flex; align-items: center; justify-content: center;
+        flex-shrink: 0; width: 48px; height: 48px; color: #FFFFFF;
+        background: transparent; border: 1px solid rgba(255,255,255,.55);
+      }
+      #mobile-menu-toggle:focus-visible, #mobile-navigation a:focus-visible {
+        outline: 2px solid #F5DFC2; outline-offset: 3px;
+      }
+      #mobile-navigation:not([hidden]) {
+        display: flex; flex-direction: column; position: absolute;
+        top: 100%; left: 16px; right: 16px; margin-top: 12px;
+        background: #122B40; color: #FFFFFF;
+        border: 1px solid rgba(255,255,255,.3); padding: 8px 20px;
+      }
+      #mobile-navigation a {
+        display: flex; align-items: center; min-height: 48px;
+        font-size: 13px; font-weight: 700; letter-spacing: 1.4px;
+        text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,.2);
+      }
+      #mobile-navigation a:last-child { border-bottom: 0; }
+      #mobile-navigation a:hover { color: #FFDBCF; }
+      #mobile-menu-toggle[aria-expanded="true"] .menu-open-icon,
+      #mobile-menu-toggle[aria-expanded="false"] .menu-close-icon { display: none; }
+    }
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -178,7 +213,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Navigation Bar -->
-      <div class="relative z-10 w-full max-w-[1280px] mx-auto px-page-margin pt-gutter-lg">
+      <div id="site-navigation-shell" class="relative z-10 w-full max-w-[1280px] mx-auto px-page-margin pt-gutter-lg">
         <nav aria-label="Navigation principale" class="flex items-center justify-between gap-gutter-lg">
           <!-- Brand Mark -->
           <a href="#" class="flex items-center gap-gutter-sm">
@@ -222,6 +257,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Rechercher sur le site" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-primary hover:bg-light-on-primary/10 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-primary">
               <span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
             </button>
+          </div>
+          <!-- Mobile navigation (visible only below 768px) -->
+          <button id="mobile-menu-toggle" type="button" aria-label="Ouvrir le menu de navigation" aria-expanded="false" aria-controls="mobile-navigation">
+            <svg class="menu-open-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18"></path>
+            </svg>
+            <svg class="menu-close-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
+          </button>
+          <div id="mobile-navigation" hidden>
+            <a href="#gastronomie">Découvrir</a>
+            <a href="#gastronomie">Savourer</a>
+            <a href="#patrimoine">Explorer</a>
+            <a href="#cote-opale">Le Mag</a>
           </div>
         </nav>
       </div>
@@ -525,4 +575,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 
 
+<script>
+  (() => {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const menu = document.getElementById('mobile-navigation');
+    const shell = document.getElementById('site-navigation-shell');
+    const desktop = window.matchMedia('(min-width: 768px)');
+    function setMenu(open, restoreFocus = false) {
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
+      if (restoreFocus) toggle.focus();
+    }
+    toggle.addEventListener('click', () => setMenu(menu.hidden));
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a')) setMenu(false, true);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) setMenu(false, true);
+    });
+    document.addEventListener('click', event => {
+      if (!menu.hidden && !shell.contains(event.target)) setMenu(false);
+    });
+    desktop.addEventListener('change', event => {
+      if (event.matches) setMenu(false);
+    });
+  })();
+</script>
 </body></html>
